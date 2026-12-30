@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#080d1a" />
+  <title>Новый год 2027 · Полина и Саша</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Гирлянда -->
+  <div class="garland-wrap" aria-hidden="true">
+    <svg class="garland-wire" viewBox="0 0 1200 50" preserveAspectRatio="none">
+      <path d="M0,10 Q150,38 300,14 T600,16 T900,14 T1200,12" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+    </svg>
+    <div class="garland-bulbs" id="garlandBulbs"></div>
+  </div>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="hero-header">
+      <div class="hero-kicker">31 декабря 2026 → 2027</div>
+      <h1 class="hero-title">Новый год вдвоём ✨</h1>
+      <p class="hero-sub">Полина, Саша и котик Сева</p>
+
+      <!-- Навигация по 3 разделам -->
+      <nav class="tab-bar" role="tablist" aria-label="Разделы праздника">
+        <button type="button" class="tab-btn is-active" data-tab="cookies" role="tab" aria-selected="true">
+          <span class="tab-ico">🥠</span>
+          <span>Печенья</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="bingo" role="tab" aria-selected="false">
+          <span class="tab-ico">❄️</span>
+          <span>Бинго</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="music" role="tab" aria-selected="false">
+          <span class="tab-ico">🎵</span>
+          <span>Музыка</span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- РАЗДЕЛ 1: ПОЧАСОВЫЕ ПЕЧЕНЬЯ С ПРЕДСКАЗАНИЯМИ -->
+      <section class="tab-panel" id="panel-cookies">
+        <div class="panel-card panel-card--top">
+          <div class="player-switch-row">
+            <span class="switch-caption">Чья коробка?</span>
+            <div class="segmented" role="group" aria-label="Выбор игрока для печенек">
+              <button type="button" class="seg-btn" id="cookiePlayerPolina" data-player="polina">Полина</button>
+              <button type="button" class="seg-btn" id="cookiePlayerSasha" data-player="sasha">Саша</button>
+            </div>
+          </div>
+
+          <div class="cookie-status-bar">
+            <div class="status-pill" id="cookieOpenedStat">Открыто: 0 из 12</div>
+            <div class="countdown-pill" id="cookieCountdown">Загрузка таймера…</div>
+          </div>
+
+          <p class="panel-hint">
+            Каждый час 31 декабря с <strong>13:00 до 00:00</strong> созревает по одному индивидуальному печенью с предсказанием на 2027 год и вашей картинкой внутри.
+          </p>
+        </div>
+
+        <div class="cookies-grid" id="cookiesGrid"></div>
+      </section>
+
+      <!-- РАЗДЕЛ 2: БИНГО НАШЕГО 2026 ГОДА -->
+      <section class="tab-panel" id="panel-bingo" hidden>
+        <!-- Защита от случайного спойлера до 31 декабря -->
+        <div class="spoiler-shield" id="bingoShield">
+          <div class="shield-icon">❄️</div>
+          <h2>Бинго нашего 2026 года</h2>
+          <p>
+            Внутри две персональные карточки 5×5 (для Полины и для Саши) с 25 тёплыми моментами года.
+            Игра спрятана под замочком, чтобы не увидеть пункты раньше времени!
+          </p>
+          <button type="button" class="primary-gold-btn" id="unlockBingoBtn">🔓 Открыть Бинго</button>
+        </div>
+
+        <!-- Само Бинго -->
+        <div id="bingoGame" hidden>
+          <div class="panel-card panel-card--top">
+            <div class="player-switch-row">
+              <span class="switch-caption">Карточка:</span>
+              <div class="segmented" role="group" aria-label="Выбор карточки Бинго">
+                <button type="button" class="seg-btn" id="bingoPlayerPolina" data-bplayer="polina">Полина</button>
+                <button type="button" class="seg-btn" id="bingoPlayerSasha" data-bplayer="sasha">Саша</button>
+              </div>
+            </div>
+
+            <div class="bingo-controls-row">
+              <div class="segmented" role="group" aria-label="Режим показа пунктов">
+                <button type="button" class="seg-btn" id="bingoModeStep" data-bmode="step">По очереди (01→25)</button>
+                <button type="button" class="seg-btn" id="bingoModeAll" data-bmode="all">Вся сетка</button>
+              </div>
+              <div class="bingo-mini-actions">
+                <button type="button" class="ghost-btn" id="bingoHideBtn">🙈 Спрятать</button>
+                <button type="button" class="ghost-btn ghost-btn--danger" id="bingoResetBtn">↻ Сброс</button>
+              </div>
+            </div>
+
+            <!-- Текущий вызываемый пункт в пошаговом режиме -->
+            <div class="caller-box" id="bingoCallerBox">
+              <div class="caller-top">
+                <span class="caller-badge" id="callerBadge">Пункт 01 из 25</span>
+                <div class="caller-nav">
+                  <button type="button" class="nav-mini-btn" id="callerPrevBtn">← Назад</button>
+                  <button type="button" class="nav-mini-btn nav-mini-btn--gold" id="callerNextBtn">Следующий →</button>
+                </div>
+              </div>
+              <p class="caller-text" id="callerText"></p>
+            </div>
+
+            <div class="bingo-stats-bar">
+              <span class="status-pill" id="bingoMarkedStat">Отмечено: 0 из 25</span>
+              <span class="bingo-win-pill" id="bingoLinesStat">Линий: 0</span>
+            </div>
+          </div>
+
+          <div class="bingo-grid" id="bingoGrid" aria-label="Сетка Бинго 5 на 5"></div>
+          <p class="bingo-footnote">
+            Совпало в 2026 году? Нажимай на клетку, чтобы поставить отметку. 5 в ряд по горизонтали, вертикали или диагонали — это «Бинго!»
+          </p>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 3: УГАДАЙ МЕЛОДИЮ -->
+      <section class="tab-panel" id="panel-music" hidden>
+        <div class="music-feature-card">
+          <div class="music-badge">Уже готово к игре 📼</div>
+          <h2>ЧТО ЗВУЧИТ?</h2>
+          <p>
+            Новогодняя «Угадай мелодию» по 5 категориям: 40 разноцветных кассет без спойлеров, короткий режим (10 кассет) и свободный (40), секундомер и баллы за скорость!
+          </p>
+          <a
+            href="https://palisteen.github.io/chto-zvuchit/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="primary-gold-btn music-open-link"
+          >
+            🎵 Открыть «Что звучит?»
+          </a>
+          <p class="music-tip">Откроется в новой вкладке — счёт и прогресс сохраняются автоматически.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модалка разламывания печенья -->
+  <div class="modal-backdrop" id="cookieModal" hidden>
+    <div class="cookie-sheet" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle">
+      <div class="sheet-top">
+        <span class="sheet-chip" id="cookieModalChip">Полина · 13:00</span>
+        <button type="button" class="sheet-close" id="cookieModalClose" aria-label="Закрыть">✕</button>
+      </div>
+
+      <!-- Экран 1: Закрытое печенье до разлома -->
+      <div class="crack-stage" id="crackStage">
+        <h2 class="cookie-modal-title" id="cookieModalTitle">Печенье на 13:00</h2>
+        <p class="crack-sub" id="crackSub">Нажми на печенье, чтобы разломить его и узнать предсказание на 2027 год!</p>
+
+        <button type="button" class="fortune-cookie-btn" id="crackCookieBtn" aria-label="Разломить печенье">
+          <div class="cookie-visual" id="cookieVisual">
+            <svg class="cookie-svg cookie-left" viewBox="0 0 120 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffe08a" />
+                  <stop offset="55%" stop-color="#f5b342" />
+                  <stop offset="100%" stop-color="#c97b18" />
+                </linearGradient>
+              </defs>
+              <path d="M112,24 C65,12 18,45 14,88 C11,116 40,130 72,118 C92,110 105,90 112,72 Z" fill="url(#cg1)" stroke="#9a560c" stroke-width="2.5" />
+              <path d="M108,36 C74,32 42,58 38,88" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-linecap="round" />
+            </svg>
+            <svg class="cookie-svg cookie-right" viewBox="0 0 120 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffd977" />
+                  <stop offset="55%" stop-color="#e89e2c" />
+                  <stop offset="100%" stop-color="#b56910" />
+                </linearGradient>
+              </defs>
+              <path d="M8,24 C55,12 102,45 106,88 C109,116 80,130 48,118 C28,110 15,90 8,72 Z" fill="url(#cg2)" stroke="#9a560c" stroke-width="2.5" />
+              <path d="M12,38 C44,34 76,58 80,88" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="4" stroke-linecap="round" />
+            </svg>
+            <div class="cookie-sparkle-ring" aria-hidden="true">✨</div>
+          </div>
+          <span class="crack-cta">🥠 Разломить печенье</span>
+        </button>
+      </div>
+
+      <!-- Экран 2: Раскрытое предсказание + картинка -->
+      <div class="revealed-stage" id="revealedStage" hidden>
+        <div class="fortune-slip">
+          <div class="slip-year">✦ ПРЕДСКАЗАНИЕ НА 2027 ✦</div>
+          <p class="slip-text" id="fortuneText"></p>
+        </div>
+
+        <figure class="fortune-art-wrap">
+          <img id="fortuneImg" src="" alt="Новогодняя иллюстрация к предсказанию" loading="eager" />
+        </figure>
+
+        <div class="revealed-actions">
+          <a id="downloadArtBtn" href="#" download="predskazanie-2027.jpg" class="dialog-btn dialog-btn--secondary">
+            💾 Сохранить картинку
+          </a>
+          <button type="button" class="dialog-btn dialog-btn--gold" id="cookieDoneBtn">
+            Готово ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Диалог подтверждения (открыть печенье раньше / сброс Бинго) -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 class="confirm-title" id="confirmTitle">Подтвердить?</h2>
+      <p class="confirm-desc" id="confirmDesc"></p>
+      <div class="confirm-actions">
+        <button type="button" class="dialog-btn dialog-btn--secondary" id="confirmCancelBtn">Подожду</button>
+        <button type="button" class="dialog-btn dialog-btn--gold" id="confirmOkBtn">Открыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Праздничное конфетти -->
+  <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true" hidden></canvas>
+
+  <!-- Тост -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
